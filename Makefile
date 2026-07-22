@@ -22,12 +22,14 @@ all : $(TARGET)
 $(ODIR):
 	mkdir $(ODIR)
 
+# Create .o files
+$(ODIR)/%.o : $(SDIR)/%.c | $(ODIR) 
+	$(CC) $(CFLAGS) -c $< -o $@
+	
 $(TARGET) : $(OFILES)
 	$(CC) $^ -o $@
 
-# Create .o files
-$(ODIR)/%.o : $(SDIR)/%.c | $(ODIR)
-	$(CC) $(CFLAGS) -c $< -o $@
+
 
 clean:
 	rm -rf $(ODIR) $(TARGET)

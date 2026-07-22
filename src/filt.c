@@ -19,7 +19,7 @@ InfoHeader getInfoHeader(FILE *f) {
 Pixel** getImage(FILE *f, int width, int height, Header header) {
   // consider padding
   fseek(f, header.dataOffset, SEEK_SET);
-  int padding = (4 - (width % 4)) % 4;
+  int padding = (4 - ((width * sizeof(Pixel)) % 4)) % 4;
   Pixel **img = (Pixel**) malloc(height * sizeof(Pixel *));
   for (int i = 0; i < height; i++) {
     img[i] = (Pixel*) malloc(width * sizeof(Pixel));
@@ -48,15 +48,15 @@ void writeImage(Pixel **img, int width, int height, FILE* outfile,
   Header header, InfoHeader infoHeader) {
   // write the header
 
-  int padding = (4 - (width % 4)) % 4;
-  char c = ' ';
+  int padding = (4 - ((width * sizeof(Pixel)) % 4)) % 4;
+  char pad[3] = {0, 0, 0};
   fwrite(&header, sizeof(header), 1, outfile);
   fwrite(&infoHeader, sizeof(infoHeader), 1, outfile);
   for (int h = 0; h < height; h++) {
-    for (int w = 0; w < height; w++) {
+    for (int w = 0; w < width; w++) {
       fwrite(&img[height - h - 1][w], sizeof(Pixel), 1, outfile);
     }
-    fwrite(&c, sizeof(char), padding, outfile);
+    fwrite(pad, 1, padding, outfile);
   }
 }
 
